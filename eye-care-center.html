@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>眼科常见病全域管理能力提升项目</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Microsoft YaHei','PingFang SC',sans-serif;
+            background:linear-gradient(180deg,#d4e8f7 0%,#e8f4fd 40%,#c8dcec 100%);
+            color:#1a3a5c; min-height:100vh; overflow-x:hidden;
+        }
+        body::before {
+            content:''; position:fixed; top:0; left:0; width:100%; height:100%;
+            background:
+                radial-gradient(ellipse at 50% 0%,rgba(100,180,255,0.25) 0%,transparent 55%),
+                radial-gradient(ellipse at 20% 30%,rgba(150,200,255,0.10) 0%,transparent 50%),
+                radial-gradient(ellipse at 80% 70%,rgba(80,160,240,0.12) 0%,transparent 50%);
+            pointer-events:none; z-index:0;
+        }
+        .kv-header { position:relative; width:100%; overflow:hidden; z-index:1; line-height:0; }
+        .kv-header img { width:100%; height:auto; display:block; }
+        .kv-header::after {
+            content:''; position:absolute; bottom:0; left:0; right:0; height:120px;
+            background:linear-gradient(180deg,transparent 0%,#d4e8f7 100%); pointer-events:none;
+        }
+        /* 导航栏 */
+        .nav-container {
+            position:sticky; top:0; z-index:100;
+            background:linear-gradient(135deg,rgba(255,255,255,0.96) 0%,rgba(240,248,255,0.96) 100%);
+            backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+            border-bottom:1px solid rgba(100,160,220,0.3);
+            box-shadow:0 2px 20px rgba(25,118,210,0.08);
+        }
+        .nav-tabs { display:flex; justify-content:center; gap:8px; max-width:1200px; margin:0 auto; padding:8px 16px; }
+        .nav-tab {
+            flex:1; max-width:220px; padding:14px 20px; background:transparent; border:none;
+            color:rgba(26,58,92,0.65); font-size:16px; font-weight:500; cursor:pointer;
+            transition:all 0.35s cubic-bezier(0.4,0,0.2,1); position:relative;
+            font-family:inherit; white-space:nowrap; border-radius:10px; letter-spacing:0.5px;
+        }
+        .nav-tab::before { content:''; position:absolute; inset:0; border-radius:10px;
+            background:linear-gradient(135deg,rgba(25,118,210,0.08),rgba(66,165,245,0.08));
+            opacity:0; transition:opacity 0.35s ease; }
+        .nav-tab:hover::before { opacity:1; }
+        .nav-tab:hover { color:#1565c0; }
+        .nav-tab.active { color:#fff; background:linear-gradient(135deg,#1976d2 0%,#42a5f5 100%);
+            box-shadow:0 4px 15px rgba(25,118,210,0.35); }
+        .nav-tab.active::before { opacity:0; }
+        .nav-tab.active::after {
+            content:''; position:absolute; bottom:-9px; left:50%; transform:translateX(-50%);
+            width:32px; height:3px; background:linear-gradient(90deg,#42a5f5,#ffd700); border-radius:2px;
+        }
+        /* 内容区 */
+        .content-container { position:relative; z-index:1; max-width:1200px; margin:0 auto; padding:40px 24px; }
+        .module-content { display:none; animation:fadeIn 0.45s ease; }
+        .module-content.active { display:block; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+        .module-title { font-size:30px; color:#1a3a5c; margin-bottom:8px; display:flex; align-items:center; gap:14px; }
+        .module-title::before { content:''; display:inline-block; width:4px; height:30px;
+            background:linear-gradient(180deg,#1976d2,#f57c00); border-radius:2px; flex-shrink:0; }
+        .module-desc { color:rgba(26,58,92,0.65); font-size:15px; margin-bottom:28px; padding-left:18px; }
+        /* 子标签 */
+        .sub-tabs { display:flex; gap:6px; margin-bottom:24px; padding-left:18px; }
+        .sub-tab { padding:8px 22px; border:1px solid rgba(25,118,210,0.3); background:rgba(255,255,255,0.8);
+            border-radius:20px; font-size:14px; color:rgba(26,58,92,0.7); cursor:pointer;
+            transition:all 0.3s ease; font-family:inherit; }
+        .sub-tab:hover { background:rgba(25,118,210,0.08); color:#1565c0; }
+        .sub-tab.active { background:linear-gradient(135deg,#1976d2,#42a5f5); color:#fff; border-color:transparent;
+            box-shadow:0 2px 10px rgba(25,118,210,0.3); }
+        .sub-content { display:none; }
+        .sub-content.active { display:block; animation:fadeIn 0.35s ease; }
+        /* 卡片通用 */
+        .card-grid { display:grid; grid-template-columns:1fr; gap:22px; }
+        @media(min-width:769px) { .card-grid { grid-template-columns:repeat(2,1fr); } }
+        .card { background:rgba(255,255,255,0.92); border:1px solid rgba(100,160,220,0.4);
+            border-radius:14px; padding:22px 24px; transition:all 0.3s ease; cursor:pointer;
+            position:relative; overflow:hidden; }
+        .card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px;
+            background:linear-gradient(90deg,#1976d2,#f57c00); transform:translateX(-100%); transition:transform 0.35s ease; }
+        .card:hover { background:#fff; border-color:rgba(25,118,210,0.5); transform:translateY(-4px);
+            box-shadow:0 8px 28px rgba(25,118,210,0.15); }
+        .card:hover::before { transform:translateX(0); }
+        .card-tag { display:inline-block; padding:3px 11px; background:rgba(25,118,210,0.1);
+            border:1px solid rgba(25,118,210,0.3); border-radius:20px; font-size:12px;
+            color:#1565c0; margin-bottom:10px; font-weight:500; }
+        .card-tag.live { background:rgba(220,0,0,0.1); border-color:rgba(220,0,0,0.3); color:#d32f2f; }
+        .card-tag.upcoming { background:rgba(255,165,0,0.12); border-color:rgba(255,165,0,0.35); color:#f57c00; }
+        .card-title { font-size:17px; color:#1a3a5c; margin-bottom:10px; line-height:1.55; font-weight:600; }
+        .card-meta { display:flex; gap:16px; color:rgba(26,58,92,0.55); font-size:13px; flex-wrap:wrap; }
+        .card-meta-item { display:flex; align-items:center; gap:5px; }
+        /* 科普卡片新布局 */
+        .science-card .sci-line1 { display:flex; align-items:center; gap:8px; font-size:14px;
+            color:rgba(26,58,92,0.75); margin-bottom:6px; font-weight:500; }
+        .science-card .sci-line2 { font-size:13px; color:rgba(26,58,92,0.5); margin-bottom:12px; }
+        /* 文献列表 */
+        .literature-list { display:flex; flex-direction:column; gap:14px; }
+        .literature-item { background:rgba(255,255,255,0.92); border:1px solid rgba(100,160,220,0.4);
+            border-radius:14px; padding:20px 24px; transition:all 0.3s ease; cursor:pointer; }
+        .literature-item:hover { background:#fff; border-color:rgba(25,118,210,0.5); transform:translateX(6px);
+            box-shadow:0 4px 16px rgba(25,118,210,0.12); }
+        .literature-title { font-size:15px; color:#1a3a5c; margin-bottom:10px; line-height:1.5; font-weight:500; }
+        .literature-abstract { font-size:13.5px; color:rgba(26,58,92,0.6); line-height:1.7; margin-bottom:10px; }
+        .literature-time { font-size:13px; color:rgba(26,58,92,0.5); }
+        /* 病例卡片 */
+        .case-card { background:rgba(255,255,255,0.92); border:1px solid rgba(100,160,220,0.4);
+            border-radius:14px; padding:22px 24px; transition:all 0.3s ease; cursor:pointer; }
+        .case-card:hover { background:#fff; border-color:rgba(25,118,210,0.5); transform:translateY(-4px);
+            box-shadow:0 8px 28px rgba(25,118,210,0.15); }
+        .case-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+        .case-status { padding:3px 11px; border-radius:20px; font-size:12px; font-weight:500; }
+        .case-status.discussing { background:rgba(255,165,0,0.12); color:#f57c00; }
+        .case-status.resolved { background:rgba(0,150,0,0.1); color:#2e7d32; }
+        .case-footer { display:flex; gap:16px; color:rgba(26,58,92,0.5); font-size:13px; flex-wrap:wrap;
+            margin-top:14px; padding-top:14px; border-top:1px solid rgba(100,160,220,0.25); }
+        /* 分页 */
+        .pagination { display:flex; justify-content:center; align-items:center; gap:6px; margin-top:28px; flex-wrap:wrap; }
+        .page-btn { padding:7px 14px; border:1px solid rgba(100,160,220,0.4); background:rgba(255,255,255,0.9);
+            border-radius:8px; font-size:14px; color:rgba(26,58,92,0.7); cursor:pointer;
+            transition:all 0.25s ease; font-family:inherit; }
+        .page-btn:hover { background:rgba(25,118,210,0.08); color:#1565c0; }
+        .page-btn.active { background:linear-gradient(135deg,#1976d2,#42a5f5); color:#fff; border-color:transparent; }
+        .page-btn:disabled { opacity:0.4; cursor:not-allowed; }
+        /* 详情页 */
+        .detail-page { display:none; animation:fadeIn 0.45s ease; }
+        .detail-page.active { display:block; }
+        .detail-back { display:inline-flex; align-items:center; gap:6px; padding:8px 18px;
+            background:rgba(255,255,255,0.9); border:1px solid rgba(100,160,220,0.4); border-radius:20px;
+            font-size:14px; color:rgba(26,58,92,0.7); cursor:pointer; transition:all 0.3s ease;
+            font-family:inherit; margin-bottom:24px; }
+        .detail-back:hover { background:rgba(25,118,210,0.08); color:#1565c0; }
+        .detail-video-area { width:100%; aspect-ratio:16/9;
+            background:linear-gradient(135deg,#0a1628 0%,#1a3a5c 100%); border-radius:14px;
+            display:flex; align-items:center; justify-content:center; margin-bottom:24px;
+            position:relative; overflow:hidden; }
+        .detail-video-area::before { content:''; position:absolute; width:80px; height:80px;
+            background:rgba(255,255,255,0.15); border-radius:50%; }
+        .detail-video-area::after { content:'▶'; position:absolute; font-size:36px; color:rgba(255,255,255,0.8); margin-left:6px; }
+        .detail-video-title { font-size:22px; color:#1a3a5c; margin-bottom:12px; font-weight:600; }
+        .detail-video-meta { display:flex; gap:16px; color:rgba(26,58,92,0.55); font-size:14px; flex-wrap:wrap; margin-bottom:20px; }
+        .detail-video-desc { background:rgba(255,255,255,0.92); border:1px solid rgba(100,160,220,0.35);
+            border-radius:14px; padding:22px 24px; color:rgba(26,58,92,0.65); font-size:14.5px; line-height:1.8; }
+        /* 文献详情 */
+        .detail-lit-title { font-size:24px; color:#1a3a5c; margin-bottom:14px; line-height:1.5; font-weight:600; }
+        .detail-lit-meta { display:flex; gap:18px; color:rgba(26,58,92,0.55); font-size:14px; flex-wrap:wrap;
+            margin-bottom:24px; padding-bottom:18px; border-bottom:1px solid rgba(100,160,220,0.25); }
+        .detail-lit-abstract { background:rgba(255,255,255,0.92); border:1px solid rgba(100,160,220,0.35);
+            border-radius:14px; padding:24px; color:rgba(26,58,92,0.7); font-size:15px; line-height:1.9; }
+        .detail-lit-abstract h3 { font-size:17px; color:#1a3a5c; margin-bottom:12px; }
+        /* 响应式 */
+        @media(max-width:768px) {
+            .kv-header { height:auto; }
+            .nav-tabs { overflow-x:auto; overflow-y:hidden; flex-wrap:nowrap; -webkit-overflow-scrolling:touch;
+                scrollbar-width:none; justify-content:flex-start; padding:6px 8px; gap:4px; }
+            .nav-tabs::-webkit-scrollbar { display:none; }
+            .nav-tab { flex:0 0 auto; min-width:100px; max-width:none; padding:12px 14px; font-size:14px; }
+            .nav-tab.active::after { width:32px; bottom:-7px; }
+            .content-container { padding:24px 16px; }
+            .module-title { font-size:24px; }
+            .card-grid { grid-template-columns:1fr; gap:16px; }
+            .card { padding:18px; }
+            .sub-tabs { padding-left:0; }
+            .detail-video-title { font-size:18px; }
+            .detail-lit-title { font-size:20px; }
+        }
+        @media(max-width:480px) {
+            .nav-tab { min-width:80px; padding:10px 10px; font-size:13px; }
+            .module-title { font-size:20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="kv-header">
+        <img src="kv-bg.jpg" alt="眼科专区头图">
+    </div>
+
+    <div class="nav-container">
+        <nav class="nav-tabs">
+            <button class="nav-tab active" onclick="switchModule('course')">在线课程</button>
+            <button class="nav-tab" onclick="switchModule('live')">直播&amp;转播</button>
+            <button class="nav-tab" onclick="switchModule('literature')">学术文献</button>
+            <button class="nav-tab" onclick="switchModule('science')">科普分享</button>
+            <button class="nav-tab" onclick="switchModule('cases')">互动病例</button>
+        </nav>
+    </div>
+
+    <div class="content-container">
+
+        <!-- 在线课程 -->
+        <div id="module-course" class="module-content active">
+            <h2 class="module-title">在线课程</h2>
+            <p class="module-desc">精选眼科专业课程，提升临床诊疗能力</p>
+            <div class="card-grid" id="course-grid"></div>
+        </div>
+        <div id="detail-course" class="detail-page"></div>
+
+        <!-- 直播&转播 -->
+        <div id="module-live" class="module-content">
+            <h2 class="module-title">直播&amp;转播</h2>
+            <p class="module-desc">实时学术直播与精彩回放</p>
+            <div class="sub-tabs">
+                <button class="sub-tab active" onclick="switchSub(this,'live-sub')">直播</button>
+                <button class="sub-tab" onclick="switchSub(this,'replay-sub')">回看</button>
+            </div>
+            <div id="live-sub" class="sub-content active">
+                <div class="card-grid" id="live-grid"></div>
+                <div class="pagination" id="live-page"></div>
+            </div>
+            <div id="replay-sub" class="sub-content">
+                <div class="card-grid" id="replay-grid"></div>
+                <div class="pagination" id="replay-page"></div>
+            </div>
+        </div>
+
+        <!-- 学术文献 -->
+        <div id="module-literature" class="module-content">
+            <h2 class="module-title">学术文献</h2>
+            <p class="module-desc">最新眼科研究文献与学术成果</p>
+            <div class="literature-list" id="literature-list"></div>
+            <div class="pagination" id="literature-page"></div>
+        </div>
+        <div id="detail-literature" class="detail-page"></div>
+
+        <!-- 科普分享 -->
+        <div id="module-science" class="module-content">
+            <h2 class="module-title">科普分享</h2>
+            <p class="module-desc">眼健康科普知识，关爱全民眼健康</p>
+            <div class="card-grid" id="science-grid"></div>
+            <div class="pagination" id="science-page"></div>
+        </div>
+        <div id="detail-science" class="detail-page"></div>
+
+        <!-- 互动病例 -->
+        <div id="module-cases" class="module-content">
+            <h2 class="module-title">互动病例</h2>
+            <p class="module-desc">真实病例讨论，提升临床诊疗思维</p>
+            <div class="card-grid" id="cases-grid"></div>
+            <div class="pagination" id="cases-page"></div>
+        </div>
+        <div id="detail-cases" class="detail-page"></div>
+
+    </div><!-- end content-container -->
+
+    <div class="footer">
+        <p>© 2026 眼科常见病全域管理能力提升项目 | 专注眼科医疗质量提升</p>
+    </div>
+
+<script>
+// ============ 数据 ============
+const courseData = [
+    { title:'糖尿病视网膜病变的早期诊断与治疗策略', name:'张伟', title2:'教授', hospital:'北京同仁医院', duration:'45分钟',
+      desc:'本课程深入探讨糖尿病视网膜病变的早期筛查方法、诊断标准及最新治疗策略，帮助临床医生提升诊疗水平。' },
+    { title:'青光眼的诊断进展与个性化治疗', name:'李明', title2:'教授', hospital:'中山大学中山眼科中心', duration:'38分钟',
+      desc:'介绍青光眼最新诊断技术及个性化治疗方案，包括药物治疗、激光治疗和手术治疗的选择策略。' },
+    { title:'干眼症的综合管理与新进展', name:'王芳', title2:'教授', hospital:'复旦大学附属眼耳鼻喉科医院', duration:'32分钟',
+      desc:'全面讲解干眼症的分类、诊断标准及综合治疗管理策略，介绍最新研究成果和临床应用。' },
+    { title:'白内障超声乳化手术技巧与并发症处理', name:'陈强', title2:'教授', hospital:'天津市眼科医院', duration:'52分钟',
+      desc:'详细讲解白内障超声乳化手术的操作技巧、注意事项及常见并发症的预防与处理。' },
+    { title:'黄斑变性的诊疗新进展', name:'赵敏', title2:'教授', hospital:'首都医科大学附属北京友谊医院', duration:'40分钟',
+      desc:'介绍年龄相关性黄斑变性的最新诊疗进展，包括抗VEGF治疗、基因治疗等前沿技术。' },
+    { title:'儿童青少年近视防控综合策略', name:'刘洋', title2:'教授', hospital:'温州医科大学附属眼视光医院', duration:'35分钟',
+      desc:'系统讲解儿童青少年近视的防控策略，包括户外活动、光学矫正、药物治疗等综合干预措施。' }
+];
+
+const liveData = [
+    { tag:'live', tagText:'直播中', title:'2026眼科前沿技术高峰论坛', time:'2026-05-14 14:00', meta:'856人在线',
+      desc:'汇聚国内外顶尖眼科专家，共同探讨眼科领域最新研究进展和临床实践经验。' },
+    { tag:'upcoming', tagText:'预告', title:'眼底病诊疗新进展研讨会', time:'2026-05-20 09:00', meta:'5位专家',
+      desc:'聚焦眼底病诊疗最新研究进展，分享临床实战经验和案例分析。' },
+    { tag:'upcoming', tagText:'预告', title:'青光眼微创手术技术培训班', time:'2026-05-25 14:00', meta:'3位专家',
+      desc:'手把手教学青光眼微创手术技巧，包括MIGS等最新手术方式。' },
+    { tag:'live', tagText:'直播中', title:'眼整形美容技术交流会', time:'2026-05-14 15:30', meta:'432人在线',
+      desc:'探讨眼整形美容领域最新技术和临床实践经验，分享经典案例。' }
+];
+
+const replayData = [
+    { title:'角膜病诊疗规范与案例分析', time:'2026-05-10', meta:'2341次观看',
+      desc:'详细讲解角膜病的诊断标准、治疗规范，通过典型病例分析提升临床诊疗能力。' },
+    { title:'眼科影像诊断技术进展', time:'2026-05-08', meta:'1876次观看',
+      desc:'介绍OCT、OCTA、眼底照相最新技术进展及在临床诊断中的应用价值。' }
+];
+
+const literatureData = [
+    { title:'Deep Learning for Diabetic Retinopathy Detection: A Multicenter Validation Study',
+      abstract:'本研究基于多中心数据验证深度学习在糖尿病视网膜病变自动筛查中的准确性，结果显示AUC达0.97，优于传统筛查方法，为临床推广提供了有力证据。',
+      time:'2026-04-15', journal:'Ophthalmology. 2026;133(5):523-534', IF:'12.5' },
+    { title:'新型抗VEGF药物在湿性AMD治疗中的长期疗效观察',
+      abstract:'本研究对新型抗VEGF药物在湿性年龄相关性黄斑变性患者中的长期疗效进行观察，随访24个月，结果显示视力稳定率提升至78%，且注射频次显著降低。',
+      time:'2026-03-20', journal:'中华眼科杂志. 2026;62(3):189-195', type:'CSCD' },
+    { title:'Microbiome Alterations in Dry Eye Disease: A Metagenomic Analysis',
+      abstract:'通过宏基因组分析发现干眼病患者眼表微生物组显著改变，变形菌门丰度增加，为干眼发病机制提供了新的微生物视角，潜在治疗靶点值得进一步研究。',
+      time:'2026-04-02', journal:'IOVS. 2026;67(4):45', IF:'4.2' },
+    { title:'儿童青少年近视防控指南（2026版）解读',
+      abstract:'2026版指南更新了儿童青少年近视防控的循证推荐，新增了角膜塑形镜适用年龄范围、低浓度阿托品使用规范及户外活动建议，为临床提供最新指导。',
+      time:'2026-02-15', journal:'中华眼科杂志. 2026;62(2):81-88', type:'指南' },
+    { title:'Artificial Intelligence in Glaucoma Diagnosis: Current Applications and Future Directions',
+      abstract:'系统综述人工智能在青光眼早期诊断中的应用进展，重点讨论OCT图像分析、视盘结构量化及风险评估模型，指出当前局限性及未来发展方向。',
+      time:'2026-03-10', journal:'Nat Rev Ophthalmol. 2026;23(5):312-325', IF:'25.8' },
+    { title:'角膜内皮移植术十年随访结果分析',
+      abstract:'回顾性分析角膜内皮移植术十年随访数据，显示移植片存活率达82%，视力改善稳定，为手术适应证选择和长期管理提供重要参考。',
+      time:'2026-01-25', journal:'中华移植杂志. 2026;20(1):56-62', type:'CSCD' },
+    { title:'Retinal Imaging Biomarkers for Neurodegenerative Diseases',
+      abstract:'研究发现视网膜OCT影像特征可预测阿尔茨海默病和帕金森病，视网膜神经纤维层厚度减少与认知功能下降显著相关，为神经退行性疾病的早期诊断提供新思路。',
+      time:'2026-04-18', journal:'Acta Ophthalmol. 2026;104(3):289-298', IF:'3.8' },
+    { title:'青少年屈光不正矫正方式对眼轴增长的影响研究',
+      abstract:'比较不同矫正方式对青少年眼轴增长的影响，发现角膜塑形镜组眼轴增长速度显著低于框架眼镜组，为临床矫正方式选择提供循证依据。',
+      time:'2026-02-28', journal:'中国斜视与小儿眼科杂志. 2026;34(1):12-18', type:'核心期刊' }
+];
+
+const scienceData = [
+    { title:'眼睛疲劳了怎么办？实用护眼指南', name:'张伟', title2:'教授', hospital:'北京同仁医院', time:'2026-05-10' },
+    { title:'儿童近视防控，家长需要知道这些', name:'刘洋', title2:'教授', hospital:'温州医科大学附属眼视光医院', time:'2026-05-08' },
+    { title:'糖尿病患者如何保护眼睛？', name:'王芳', title2:'教授', hospital:'复旦大学附属眼耳鼻喉科医院', time:'2026-05-05' },
+    { title:'白内障手术可怕吗？专家来解答', name:'陈强', title2:'教授', hospital:'天津市眼科医院', time:'2026-05-12' },
+    { title:'青光眼早期没有明显症状，如何早发现？', name:'李明', title2:'教授', hospital:'中山大学中山眼科中心', time:'2026-05-03' },
+    { title:'夏天来了，如何预防红眼病？', name:'赵敏', title2:'教授', hospital:'首都医科大学附属北京友谊医院', time:'2026-05-13' },
+    { title:'长时间看屏幕，蓝光伤害有多大？', name:'张伟', title2:'教授', hospital:'北京同仁医院', time:'2026-05-01' },
+    { title:'老年人常见眼病自查指南', name:'陈强', title2:'教授', hospital:'天津市眼科医院', time:'2026-04-28' }
+];
+
+const casesData = [
+    { title:'反复视力下降的中年男性，病因竟是它？', status:'discussing', statusText:'讨论中', name:'张伟', title2:'教授', hospital:'北京同仁医院', time:'2026-05-12',
+      desc:'患者男性，45岁，反复出现视力下降3个月，伴眼痛。眼底检查见视盘水肿，疑似视神经炎？还是缺血性视神经病变？欢迎讨论诊断思路。' },
+    { title:'小儿斜视一例，手术时机如何选择？', status:'resolved', statusText:'已解决', name:'王芳', title2:'教授', hospital:'复旦大学附属眼耳鼻喉科医院', time:'2026-05-09',
+      desc:'患儿女，6岁，发现斜视2年。内斜视，屈光不正。讨论手术时机、手术方式选择及术后视觉训练方案。' },
+    { title:'角膜移植术后反复排斥，如何破局？', status:'discussing', statusText:'讨论中', name:'陈强', title2:'教授', hospital:'天津市眼科医院', time:'2026-05-13',
+      desc:'患者男性，58岁，角膜移植术后1年，反复出现排斥反应。讨论排斥的预防、诊断和治疗策略。' },
+    { title:'青少年近视飞速进展，如何有效干预？', status:'discussing', statusText:'讨论中', name:'刘洋', title2:'教授', hospital:'温州医科大学附属眼视光医院', time:'2026-05-11',
+      desc:'患者男，14岁，近视每年增长-1.50D以上。讨论有效的近视防控手段，包括角膜塑形镜、低浓度阿托品等。' },
+    { title:'眼红、眼痛伴视力下降，不是结膜炎！', status:'resolved', statusText:'已解决', name:'赵敏', title2:'教授', hospital:'首都医科大学附属北京友谊医院', time:'2026-05-07',
+      desc:'患者女性，32岁，眼红、眼痛、视力下降1周。初诊为结膜炎，但治疗效果不佳。最终诊断令人意外。' },
+    { title:'青光眼术后眼压失控，下一步怎么办？', status:'discussing', statusText:'讨论中', name:'李明', title2:'教授', hospital:'中山大学中山眼科中心', time:'2026-05-10',
+      desc:'患者男性，67岁，青光眼小梁切除术后1年，眼压再次升高。讨论后续治疗方案的选择。' },
+    { title:'糖尿病患者突发视力丧失，急诊如何处理？', status:'discussing', statusText:'讨论中', name:'张伟', title2:'教授', hospital:'北京同仁医院', time:'2026-05-06',
+      desc:'患者男性，55岁，糖尿病15年，突发右眼视力丧失。眼底检查发现玻璃体出血。讨论急诊处理流程和手术时机。' },
+    { title:'先天性白内障术后弱视训练方案讨论', status:'resolved', statusText:'已解决', name:'王芳', title2:'教授', hospital:'复旦大学附属眼耳鼻喉科医院', time:'2026-05-04',
+      desc:'患儿男，3岁，先天性白内障术后1年，弱视训练效果不理想。讨论训练方案调整及家庭配合要点。' }
+];
+
+// ============ 渲染函数 ============
+function renderCardHTML(item, idx, type) {
+    if (type === 'course') {
+        return `<div class="card" onclick="openDetail('course',${idx})">
+            <span class="card-tag">精品课程</span>
+            <h3 class="card-title">${item.title}</h3>
+            <div class="card-meta">
+                <span class="card-meta-item">👨⚕️ ${item.name} ${item.title2}</span>
+                <span class="card-meta-item">🏥 ${item.hospital}</span>
+                <span class="card-meta-item">⏱️ ${item.duration}</span>
+            </div>
+        </div>`;
+    }
+    if (type === 'live') {
+        return `<div class="card">
+            <span class="card-tag ${item.tag}">${item.tagText}</span>
+            <h3 class="card-title">${item.title}</h3>
+            <div class="card-meta">
+                <span class="card-meta-item">📅 ${item.time}</span>
+            </div>
+        </div>`;
+    }
+    if (type === 'replay') {
+        return `<div class="card" onclick="openDetail('replay',${idx})">
+            <span class="card-tag">${item.tagText}</span>
+            <h3 class="card-title">${item.title}</h3>
+            <div class="card-meta">
+                <span class="card-meta-item">📅 ${item.time}</span>
+            </div>
+        </div>`;
+    }
+    if (type === 'science') {
+        return `<div class="card science-card" onclick="openDetail('science',${idx})">
+            <div class="sci-line1">👨⚕️ ${item.name} ${item.title2}　🏥 ${item.hospital}</div>
+            <div class="sci-line2">📅 ${item.time}</div>
+            <h3 class="card-title">${item.title}</h3>
+        </div>`;
+    }
+    if (type === 'cases') {
+        return `<div class="case-card" onclick="openDetail('cases',${idx})">
+            <h3 class="card-title">${item.title}</h3>
+            <div class="case-footer">
+                <span>👨⚕️ ${item.name} ${item.title2}</span>
+                <span>🏥 ${item.hospital}</span>
+                <span>📅 ${item.time}</span>
+            </div>
+        </div>`;
+    }
+}
+
+function renderLiteratureHTML(item, idx) {
+    return `<div class="literature-item" onclick="openDetail('literature',${idx})">
+        <h3 class="literature-title">${item.title}</h3>
+        <p class="literature-abstract">${item.abstract}</p>
+        <span class="literature-time">📅 上传时间：${item.time}</span>
+    </div>`;
+}
+
+// ============ 分页通用函数 ============
+function setupPagination(data, gridId, pageId, perPage, type) {
+    let currentPage = 1;
+    function render(page) {
+        const totalPages = Math.ceil(data.length / perPage);
+        if (page < 1) page = 1;
+        if (page > totalPages) page = totalPages;
+        currentPage = page;
+        const grid = document.getElementById(gridId);
+        const start = (page - 1) * perPage;
+        const end = Math.min(start + perPage, data.length);
+        let html = '';
+        for (let i = start; i < end; i++) {
+            html += renderCardHTML(data[i], i, type);
+        }
+        grid.innerHTML = html;
+        // 分页按钮
+        const pageDiv = document.getElementById(pageId);
+        if (totalPages <= 1) { pageDiv.innerHTML = ''; return; }
+        let ph = `<button class="page-btn" onclick="window['${gridId}_go'](${page - 1})" ${page <= 1 ? 'disabled' : ''}>上一页</button>`;
+        for (let i = 1; i <= totalPages; i++) {
+            ph += `<button class="page-btn ${i === page ? 'active' : ''}" onclick="window['${gridId}_go'](${i})">${i}</button>`;
+        }
+        ph += `<button class="page-btn" onclick="window['${gridId}_go'](${page + 1})" ${page >= totalPages ? 'disabled' : ''}>下一页</button>`;
+        pageDiv.innerHTML = ph;
+    }
+    window[gridId + '_go'] = render;
+    render(1);
+}
+
+// ============ 文献分页（特殊渲染） ============
+function setupLitPagination() {
+    let currentPage = 1;
+    const perPage = 6;
+    function render(page) {
+        const totalPages = Math.ceil(literatureData.length / perPage);
+        if (page < 1) page = 1;
+        if (page > totalPages) page = totalPages;
+        currentPage = page;
+        const start = (page - 1) * perPage;
+        const end = Math.min(start + perPage, literatureData.length);
+        let html = '';
+        for (let i = start; i < end; i++) {
+            html += renderLiteratureHTML(literatureData[i], i);
+        }
+        document.getElementById('literature-list').innerHTML = html;
+        const pageDiv = document.getElementById('literature-page');
+        if (totalPages <= 1) { pageDiv.innerHTML = ''; return; }
+        let ph = `<button class="page-btn" onclick="window['lit_go'](${page - 1})" ${page <= 1 ? 'disabled' : ''}>上一页</button>`;
+        for (let i = 1; i <= totalPages; i++) {
+            ph += `<button class="page-btn ${i === page ? 'active' : ''}" onclick="window['lit_go'](${i})">${i}</button>`;
+        }
+        ph += `<button class="page-btn" onclick="window['lit_go'](${page + 1})" ${page >= totalPages ? 'disabled' : ''}>下一页</button>`;
+        pageDiv.innerHTML = ph;
+    }
+    window['lit_go'] = render;
+    render(1);
+}
+
+// ============ 无分页：直接渲染全部卡片 ============
+function renderAllCards(data, gridId, type) {
+    const grid = document.getElementById(gridId);
+    let html = '';
+    for (let i = 0; i < data.length; i++) {
+        html += renderCardHTML(data[i], i, type);
+    }
+    grid.innerHTML = html;
+}
+renderAllCards(courseData,  'course-grid', 'course');
+renderAllCards(scienceData, 'science-grid', 'science');
+renderAllCards(casesData,  'cases-grid',  'cases');
+setupPagination(liveData,   'live-grid',   'live-page',   4, 'live');
+setupPagination(replayData, 'replay-grid', 'replay-page', 4, 'replay');
+setupLitPagination();
+
+// ============ 模块/子标签切换 ============
+function switchModule(name) {
+    document.querySelectorAll('.module-content').forEach(m => m.classList.remove('active'));
+    document.querySelectorAll('.detail-page').forEach(d => d.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    const mod = document.getElementById('module-' + name);
+    if (mod) mod.classList.add('active');
+    const tab = document.querySelector(`.nav-tab[onclick*="${name}"]`);
+    if (tab) tab.classList.add('active');
+    // 无分页模块直接渲染全部
+    if (name === 'course')  renderAllCards(courseData,  'course-grid', 'course');
+    if (name === 'science') renderAllCards(scienceData, 'science-grid', 'science');
+    if (name === 'cases')  renderAllCards(casesData,  'cases-grid',  'cases');
+    // 有分页模块渲染第一页
+    if (name === 'live')     { window['live-grid_go'](1); window['replay-grid_go'](1); }
+    if (name === 'literature') window['lit_go'](1);
+}
+
+function switchSub(btn, subId) {
+    const container = btn.closest('.module-content');
+    container.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+    container.querySelectorAll('.sub-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(subId).classList.add('active');
+}
+
+// ============ 详情页 ============
+function openDetail(type, idx) {
+    document.querySelectorAll('.module-content').forEach(m => m.classList.remove('active'));
+    document.querySelectorAll('.detail-page').forEach(d => d.classList.remove('active'));
+
+    if (type === 'course') {
+        const item = courseData[idx];
+        document.getElementById('detail-course').innerHTML = `
+            <button class="detail-back" onclick="switchModule('course')">← 返回课程列表</button>
+            <div class="detail-video-area"></div>
+            <div class="detail-video-title">${item.title}</div>
+            <div class="detail-video-meta">
+                <span>👨⚕️ ${item.name} ${item.title2}</span>
+                <span>🏥 ${item.hospital}</span>
+                <span>⏱️ ${item.duration}</span>
+            </div>`;
+        document.getElementById('detail-course').classList.add('active');
+        return;
+    }
+
+    if (type === 'replay') {
+        const item = replayData[idx];
+        document.getElementById('detail-course').innerHTML = `
+            <button class="detail-back" onclick="switchModule('live')">← 返回回看列表</button>
+            <div class="detail-video-area"></div>
+            <div class="detail-video-title">${item.title}</div>
+            <div class="detail-video-meta">
+                <span>📅 ${item.time}</span>
+            </div>`;
+        document.getElementById('detail-course').classList.add('active');
+        return;
+    }
+
+    if (type === 'science') {
+        const item = scienceData[idx];
+        document.getElementById('detail-science').innerHTML = `
+            <button class="detail-back" onclick="switchModule('science')">← 返回科普列表</button>
+            <div class="detail-video-area"></div>
+            <div class="detail-video-title">${item.title}</div>
+            <div class="detail-video-meta">
+                <span>👨⚕️ ${item.name} ${item.title2}</span>
+                <span>🏥 ${item.hospital}</span>
+                <span>📅 ${item.time}</span>
+            </div>`;
+        document.getElementById('detail-science').classList.add('active');
+        return;
+    }
+
+    if (type === 'literature') {
+        const item = literatureData[idx];
+        document.getElementById('detail-literature').innerHTML = `
+            <button class="detail-back" onclick="switchModule('literature')">← 返回文献列表</button>
+            <div class="detail-lit-title">${item.title}</div>
+            <div class="detail-lit-meta">
+                <span>📖 ${item.journal}</span>
+                <span>📅 上传时间：${item.time}</span>
+                <span>📊 ${item.IF || item.type}</span>
+            </div>
+            <div class="detail-lit-abstract"><h3>摘要</h3><p>${item.abstract}</p></div>`;
+        document.getElementById('detail-literature').classList.add('active');
+        return;
+    }
+
+    if (type === 'cases') {
+        const item = casesData[idx];
+        document.getElementById('detail-cases').innerHTML = `
+            <button class="detail-back" onclick="switchModule('cases')">← 返回病例列表</button>
+            <div class="detail-lit-title" style="margin-top:0">${item.title}</div>
+            <div class="detail-lit-meta">
+                <span>👨⚕️ 发布者：${item.name} ${item.title2}</span>
+                <span>🏥 ${item.hospital}</span>
+                <span>📅 发布时间：${item.time}</span>
+                <span class="case-status ${item.status}">${item.statusText}</span>
+            </div>
+            <div class="detail-lit-abstract">
+                <h3>病例描述</h3><p>${item.desc}</p>
+                <h3 style="margin-top:20px">讨论区</h3>
+                <p style="color:rgba(26,58,92,0.5);font-size:13.5px;">（讨论区功能开发中，敬请期待）</p>
+            </div>`;
+        document.getElementById('detail-cases').classList.add('active');
+        return;
+    }
+}
+</script>
+</body>
+</html>
